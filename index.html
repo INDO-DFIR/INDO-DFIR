@@ -1,0 +1,2067 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDO-DFIR | Digital Forensics, Investigation and Evidence Intelligence Platform</title>
+<meta name="description" content="INDO-DFIR is an offline-first, open architecture platform for acquiring, preserving, examining and reporting digital evidence, with a verifiable chain of custody. Terminal, web and Windows desktop.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:title" content="INDO-DFIR | Digital Forensics, Investigation and Evidence Intelligence Platform">
+<meta property="og:description" content="Offline-first digital forensics with a signed, hash-chained chain of custody. 60 examination tools, 24 services, CLI, TUI, web dashboard and Windows desktop app.">
+<meta property="og:image" content="assets/screenshots/overview-light.webp">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1220'/%3E%3Cpath d='M9 8h14v3H9zM9 14h14v3H9zM9 20h9v3H9z' fill='%234f8cff'/%3E%3C/svg%3E">
+<style>
+/* Google Sans, SIL Open Font License 1.1 (see assets/FONT-LICENSE-OFL.txt). Latin subset, variable weight. */
+@font-face{
+  font-family:"Google Sans";
+  font-style:normal;
+  font-weight:400 700;
+  font-display:swap;
+  src:url("assets/GoogleSans-latin.woff2") format("woff2");
+}
+
+:root{
+  --font:"Google Sans","Google Sans Text",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Consolas,"Liberation Mono",Menlo,monospace;
+
+  --bg:#ffffff;
+  --bg-soft:#f6f8fb;
+  --bg-sunken:#eef2f8;
+  --surface:#ffffff;
+  --ink:#0b1220;
+  --ink-2:#3b4660;
+  --ink-3:#5a6580;
+  --line:#dde3ee;
+  --line-strong:#c5cedf;
+  --brand:#0b57d0;
+  --brand-ink:#ffffff;
+  --brand-soft:#e8f0fe;
+  --accent:#0f7b53;
+  --warn:#9a5b00;
+  --warn-soft:#fff4de;
+  --code-bg:#0f1729;
+  --code-ink:#dbe5f7;
+  --code-dim:#8fa2c6;
+  --shadow:0 1px 2px rgba(11,18,32,.06),0 8px 24px rgba(11,18,32,.06);
+  --radius:12px;
+  --max:1180px;
+  --header-h:64px;
+}
+:root[data-theme="dark"]{
+  --bg:#0b1220;
+  --bg-soft:#0f182b;
+  --bg-sunken:#0a101d;
+  --surface:#121c31;
+  --ink:#eef2fa;
+  --ink-2:#bcc7de;
+  --ink-3:#93a1bf;
+  --line:#243350;
+  --line-strong:#32456a;
+  --brand:#8ab4f8;
+  --brand-ink:#0b1220;
+  --brand-soft:#16264a;
+  --accent:#6dd3a8;
+  --warn:#f2c26b;
+  --warn-soft:#2a2111;
+  --code-bg:#070c18;
+  --code-ink:#dbe5f7;
+  --code-dim:#7f93b8;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1220;--bg-soft:#0f182b;--bg-sunken:#0a101d;--surface:#121c31;
+    --ink:#eef2fa;--ink-2:#bcc7de;--ink-3:#93a1bf;--line:#243350;--line-strong:#32456a;
+    --brand:#8ab4f8;--brand-ink:#0b1220;--brand-soft:#16264a;--accent:#6dd3a8;
+    --warn:#f2c26b;--warn-soft:#2a2111;--code-bg:#070c18;--code-ink:#dbe5f7;--code-dim:#7f93b8;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--header-h) + 16px);-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+img{max-width:100%;height:auto;display:block}
+figure{margin:0}
+a{color:var(--brand);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+h1,h2,h3,h4{font-weight:500;line-height:1.15;margin:0;letter-spacing:-.01em}
+p{margin:0}
+code,kbd,pre{font-family:var(--mono)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:3px;border-radius:4px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;background:var(--brand);color:var(--brand-ink);padding:10px 16px;border-radius:8px;z-index:100;font-weight:500}
+.skip:focus{top:12px}
+
+.wrap{width:100%;max-width:var(--max);margin-inline:auto;padding-inline:24px}
+section{padding-block:96px}
+.eyebrow{font-size:13px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-bottom:14px}
+.section-head{max-width:760px;margin-bottom:48px}
+.section-head h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.section-head p{color:var(--ink-2);font-size:19px}
+.muted{color:var(--ink-3)}
+
+/* header */
+.site-header{
+  position:sticky;top:0;z-index:50;height:var(--header-h);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.site-header .wrap{display:flex;align-items:center;height:100%;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:19px;letter-spacing:.01em}
+.brand .mark{width:30px;height:30px;border-radius:7px;background:#0b1220;display:grid;place-items:center;flex:none}
+:root[data-theme="dark"] .brand .mark{background:#1b2a4d}
+.brand b{font-weight:700}
+.brand span{font-weight:400;color:var(--ink-3)}
+nav.primary{margin-left:auto;display:flex;align-items:center;gap:4px}
+nav.primary a{color:var(--ink-2);text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;font-weight:500}
+nav.primary a:hover{background:var(--bg-soft);color:var(--ink)}
+.icon-btn{
+  appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;cursor:pointer;flex:none;
+}
+.icon-btn:hover{background:var(--bg-soft)}
+.menu-btn{display:none}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:inherit;font-size:16px;font-weight:500;line-height:1;text-decoration:none;
+  padding:14px 22px;border-radius:999px;border:1px solid transparent;cursor:pointer;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.btn-primary{background:var(--brand);color:var(--brand-ink)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-secondary{background:transparent;color:var(--brand);border-color:var(--line-strong)}
+.btn-secondary:hover{background:var(--brand-soft)}
+.btn-sm{padding:10px 16px;font-size:15px}
+
+/* hero */
+.hero{padding-block:88px 72px;background:
+  radial-gradient(900px 420px at 85% -10%,color-mix(in srgb,var(--brand) 14%,transparent),transparent 70%),
+  radial-gradient(700px 360px at 0% 0%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),
+  var(--bg);
+  border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink-2);
+  border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;margin-bottom:24px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--warn);display:inline-block}
+.hero h1{font-size:clamp(40px,6vw,68px);font-weight:500;letter-spacing:-.025em;line-height:1.04;margin-bottom:24px}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero .lede{font-size:20px;color:var(--ink-2);max-width:580px;margin-bottom:32px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--ink-3)}
+.hero-meta span{display:inline-flex;align-items:center;gap:8px}
+.hero-meta svg{color:var(--accent)}
+.frame{
+  border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow);
+}
+.frame-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--bg-soft);border-bottom:1px solid var(--line)}
+.frame-bar i{width:10px;height:10px;border-radius:50%;background:var(--line-strong);display:block}
+.frame-bar span{margin-left:10px;font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+.frame img{width:100%}
+.shot-dark{display:none}
+:root[data-theme="dark"] .shot-light{display:none}
+:root[data-theme="dark"] .shot-dark{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .shot-light{display:none}
+  :root:not([data-theme="light"]) .shot-dark{display:block}
+}
+
+/* stats */
+.stats{padding-block:0;border-bottom:1px solid var(--line);background:var(--bg-soft)}
+.stats-grid{display:grid;grid-template-columns:repeat(6,1fr)}
+.stat{padding:32px 20px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-size:40px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-bottom:8px}
+.stat span{font-size:14px;color:var(--ink-3)}
+
+/* principles */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.card .ic{width:44px;height:44px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;margin-bottom:20px}
+.card h3{font-size:20px;margin-bottom:10px}
+.card p{color:var(--ink-2);font-size:16px}
+
+/* use cases */
+.uc-layout{display:grid;grid-template-columns:320px 1fr;gap:32px;align-items:start}
+.uc-tabs{display:flex;flex-direction:column;gap:4px;position:sticky;top:calc(var(--header-h) + 24px)}
+.uc-tab{
+  appearance:none;text-align:left;font:inherit;cursor:pointer;color:var(--ink-2);
+  background:transparent;border:1px solid transparent;border-radius:10px;padding:14px 16px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.uc-tab:hover{background:var(--bg-soft)}
+.uc-tab[aria-selected="true"]{background:var(--surface);border-color:var(--line-strong);color:var(--ink);box-shadow:var(--shadow)}
+.uc-tab .n{font-family:var(--mono);font-size:13px;color:var(--ink-3);padding-top:3px}
+.uc-tab strong{display:block;font-weight:500;font-size:16px;line-height:1.3}
+.uc-tab small{display:block;color:var(--ink-3);font-size:13px;margin-top:2px}
+.uc-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:36px;min-height:100%}
+.uc-panel[hidden]{display:none}
+.uc-panel h3{font-size:28px;margin-bottom:12px}
+.uc-panel > p{color:var(--ink-2);margin-bottom:24px}
+.uc-cols{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.uc-cols h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:500;margin-bottom:12px}
+.uc-cols ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.uc-cols li{position:relative;padding-left:22px;font-size:15.5px;color:var(--ink-2)}
+.uc-cols li::before{content:"";position:absolute;left:0;top:.6em;width:10px;height:2px;background:var(--brand)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.tool{font-family:var(--mono);font-size:12.5px;background:var(--bg-soft);border:1px solid var(--line);border-radius:6px;padding:4px 8px;color:var(--ink-2)}
+.note{margin-top:24px;padding:14px 16px;border-radius:10px;background:var(--warn-soft);color:var(--ink);font-size:14.5px;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+.note b{font-weight:500;color:var(--warn)}
+
+/* lifecycle */
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
+.step{padding:24px 20px;border-right:1px solid var(--line);position:relative}
+.step:last-child{border-right:0}
+.step .k{font-family:var(--mono);font-size:12px;color:var(--brand);margin-bottom:10px;display:block}
+.step h3{font-size:17px;margin-bottom:8px}
+.step p{font-size:14px;color:var(--ink-3);line-height:1.5}
+.integrity{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.integrity .card{padding:22px}
+.integrity .card h3{font-size:17px}
+.integrity .card p{font-size:15px}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.feat .card{display:grid;grid-template-columns:44px 1fr;gap:18px;padding:24px}
+.feat .card .ic{margin:0}
+.feat .card h3{font-size:18px;margin-bottom:6px}
+.feat .card p{font-size:15px}
+
+/* tools catalogue */
+.cat-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.search{position:relative;flex:1 1 280px;max-width:420px}
+.search input{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);
+  border:1px solid var(--line-strong);border-radius:999px;padding:12px 18px 12px 44px;
+}
+.search svg{position:absolute;left:16px;top:50%;translate:0 -50%;color:var(--ink-3);pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  appearance:none;font:inherit;font-size:14px;cursor:pointer;color:var(--ink-2);
+  background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;
+}
+.chip:hover{background:var(--bg-soft)}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.count{font-size:14px;color:var(--ink-3);margin-left:auto}
+.tbl-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:auto;background:var(--surface);max-height:640px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+thead th{
+  position:sticky;top:0;background:var(--bg-soft);text-align:left;font-weight:500;color:var(--ink-2);
+  padding:12px 16px;border-bottom:1px solid var(--line-strong);white-space:nowrap;z-index:1;
+}
+tbody td{padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--bg-soft)}
+td.id{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--ink)}
+td.ws{font-family:var(--mono);color:var(--ink-3)}
+td.sum{color:var(--ink-2);min-width:280px}
+td.lim{color:var(--ink-3);font-size:13.5px;min-width:260px}
+.badge{font-size:12px;border-radius:999px;padding:3px 10px;background:var(--warn-soft);color:var(--warn);white-space:nowrap;border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.empty{padding:40px;text-align:center;color:var(--ink-3)}
+.cat-foot{margin-top:14px;font-size:14px;color:var(--ink-3)}
+
+/* interfaces */
+.surfaces{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.surface-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:12px}
+.surface-card h3{font-size:19px}
+.surface-card p{font-size:15px;color:var(--ink-2)}
+.surface-card code{font-size:13px;background:var(--bg-soft);border:1px solid var(--line);padding:3px 7px;border-radius:6px;word-break:break-all}
+.shots{margin-top:56px}
+.shot-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.shot-pane[hidden]{display:none}
+.theme-note{font-size:14px;color:var(--ink-3);margin-top:12px}
+
+/* code */
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:var(--radius);overflow:hidden;border:1px solid #1d2a47}
+.code-head{display:flex;align-items:center;padding:10px 16px;border-bottom:1px solid #1d2a47;font-size:13px;color:var(--code-dim);gap:12px}
+.code-head .copy{margin-left:auto;appearance:none;background:transparent;color:var(--code-dim);border:1px solid #2a3a5e;border-radius:6px;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+.code-head .copy:hover{color:#fff;border-color:#4f6aa3}
+.code pre{margin:0;padding:20px;overflow-x:auto;font-size:14px;line-height:1.7}
+.code .c{color:var(--code-dim)}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.qs .full{grid-column:1/-1}
+
+/* honesty */
+.honest{background:var(--bg-soft);border-block:1px solid var(--line)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.panel h3{font-size:20px;margin-bottom:14px}
+.panel ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.panel li{position:relative;padding-left:26px;color:var(--ink-2);font-size:15.5px}
+.panel li svg{position:absolute;left:0;top:.28em}
+.panel.yes li svg{color:var(--accent)}
+.panel.no li svg{color:var(--warn)}
+
+/* standards */
+.std{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.std div{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--surface)}
+.std b{display:block;font-weight:500;margin-bottom:4px}
+.std span{font-size:14px;color:var(--ink-3)}
+.disclaimer{margin-top:24px;font-size:14.5px;color:var(--ink-3);max-width:860px}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.road .card h3{display:flex;align-items:center;gap:10px}
+.state{font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line-strong);color:var(--ink-3);font-weight:400}
+
+/* footer */
+.cta-band{background:#0b1220;color:#eef2fa;padding-block:80px;text-align:center}
+.cta-band h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.cta-band p{color:#bcc7de;max-width:620px;margin:0 auto 32px;font-size:19px}
+.cta-band .btn-primary{background:#8ab4f8;color:#0b1220}
+.cta-band .btn-secondary{color:#8ab4f8;border-color:#32456a}
+.cta-band .btn-secondary:hover{background:#16264a}
+.cta-band .cta{justify-content:center;margin:0}
+footer{background:#070c18;color:#93a1bf;padding-block:48px;font-size:14.5px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+footer h3{color:#eef2fa;font-size:14px;font-weight:500;margin-bottom:14px;letter-spacing:.04em}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer a{color:#93a1bf;text-decoration:none}
+footer a:hover{color:#fff;text-decoration:underline}
+.foot-brand{color:#eef2fa;font-weight:700;font-size:18px;margin-bottom:10px;display:block}
+.foot-bottom{margin-top:36px;padding-top:24px;border-top:1px solid #1d2a47;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;font-size:13.5px}
+
+/* motion */
+@media (prefers-reduced-motion:no-preference){
+  .reveal{opacity:0;translate:0 14px;transition:opacity .5s ease,translate .5s ease}
+  .reveal.in{opacity:1;translate:0 0}
+}
+
+/* responsive */
+@media (max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .stats-grid{grid-template-columns:repeat(3,1fr)}
+  .stat:nth-child(3n){border-right:0}
+  .stat{border-bottom:1px solid var(--line)}
+  .cards,.road{grid-template-columns:1fr 1fr}
+  .surfaces{grid-template-columns:1fr 1fr}
+  .uc-layout{grid-template-columns:1fr}
+  .uc-tabs{position:static;flex-direction:row;overflow-x:auto;padding-bottom:8px;gap:8px}
+  .uc-tab{min-width:230px;border-color:var(--line)}
+  .flow{grid-template-columns:repeat(3,1fr)}
+  .step{border-bottom:1px solid var(--line)}
+  .step:nth-child(3n){border-right:0}
+  .integrity,.std{grid-template-columns:1fr 1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+@media (max-width:760px){
+  section{padding-block:64px}
+  .menu-btn{display:grid}
+  nav.primary{
+    position:absolute;top:var(--header-h);left:0;right:0;flex-direction:column;align-items:stretch;gap:0;
+    background:var(--bg);border-bottom:1px solid var(--line);padding:8px 16px 16px;display:none;margin:0;
+  }
+  nav.primary.open{display:flex}
+  nav.primary a{padding:14px 8px;font-size:17px}
+  .site-header .wrap{gap:12px}
+  .head-actions{margin-left:auto;display:flex;gap:8px}
+  .cards,.road,.feat,.surfaces,.qs,.cols2,.uc-cols,.integrity,.std{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3n){border-right:1px solid var(--line)}
+  .stat:nth-child(2n){border-right:0}
+  .flow{grid-template-columns:1fr}
+  .step{border-right:0}
+  .uc-panel{padding:24px}
+  .foot-grid{grid-template-columns:1fr}
+  body{font-size:16px}
+}
+@media (min-width:761px){.head-actions{display:flex;gap:8px;margin-left:8px}}
+@media print{.site-header,.cta-band,.skip{display:none}section{padding-block:24px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="INDO-DFIR home">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 3h12v2.6H3zM3 7.7h12v2.6H3zM3 12.4h7.6V15H3z" fill="#4f8cff"/></svg>
+      </span>
+      <span><b>INDO</b>-DFIR</span>
+    </a>
+    <nav class="primary" id="nav" aria-label="Primary">
+      <a href="#principles">Principles</a>
+      <a href="#use-cases">Use cases</a>
+      <a href="#lifecycle">Evidence lifecycle</a>
+      <a href="#tools">Tools</a>
+      <a href="#interfaces">Interfaces</a>
+      <a href="#quickstart">Quick start</a>
+      <a href="#trust">Trust</a>
+    </nav>
+    <div class="head-actions">
+      <button class="icon-btn" id="theme" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="pill"><i aria-hidden="true"></i>Version 0.1.0 &middot; Experimental, built in the open</p>
+      <h1>Digital evidence you can <em>prove</em>, not just present.</h1>
+      <p class="lede">INDO-DFIR is an indigenous Digital Forensics, Investigation and Evidence Intelligence Platform. It acquires, preserves, examines and reports digital evidence offline, and backs every step with a signed, hash-chained record.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#quickstart">Get started
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-secondary" href="#tools">Browse the 60 tools</a>
+      </div>
+      <div class="hero-meta">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Air-gapped by default</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>No telemetry</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>CLI, TUI, web and Windows app</span>
+      </div>
+    </div>
+    <figure class="frame" aria-label="INDO-DFIR dashboard screenshot">
+      <div class="frame-bar" aria-hidden="true"><i></i><i></i><i></i><span>127.0.0.1 &middot; INDO-DFIR</span></div>
+      <img class="shot-light" src="assets/screenshots/overview-light.webp" width="1440" height="900" alt="INDO-DFIR overview dashboard showing case, evidence, artifact and job counts with a capability chart (light theme, synthetic demo data)">
+      <img class="shot-dark" src="assets/screenshots/overview-dark.webp" width="1440" height="900" alt="INDO-DFIR overview dashboard in the dark theme (synthetic demo data)">
+    </figure>
+  </div>
+</section>
+
+<!-- STATS (filled from the catalogue below, so the numbers cannot drift from the table) -->
+<section class="stats" aria-label="Platform at a glance">
+  <div class="wrap stats-grid">
+    <div class="stat"><b id="s-tools">60</b><span>Registered examination tools</span></div>
+    <div class="stat"><b>87</b><span>Typed artifact kinds</span></div>
+    <div class="stat"><b>24</b><span>Platform services</span></div>
+    <div class="stat"><b>8</b><span>Role-based access roles</span></div>
+    <div class="stat"><b>8</b><span>PLAN workstreams, A to H</span></div>
+    <div class="stat"><b>247</b><span>Automated tests, all synthetic data</span></div>
+  </div>
+</section>
+
+<!-- PRINCIPLES -->
+<section id="principles">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Principles</p>
+      <h2>Built so the evidence, not the tool, is on trial.</h2>
+      <p>Every design decision starts from what a court, an auditor or a defence expert will ask next. These are enforced in code and tests, not just in documentation.</p>
+    </div>
+    <div class="cards">
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <h3>Evidence is never modified</h3>
+        <p>Every parser reads through a read-only byte source that has no write method. Examination runs on a verified working copy, and the original stays untouched.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></div>
+        <h3>Tamper-evident by construction</h3>
+        <p>Audit records and custody events form SHA-256 hash chains, signed with Ed25519. A standalone verifier script checks an exported log without the platform.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h3>Observed is not inferred</h3>
+        <p>Each artifact carries its basis (observed, recovered, reconstructed or inferred), a confidence where relevant, and the limitations of the tool that produced it.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
+        <h3>Reproducible results</h3>
+        <p>The same input, parameters and tool version give byte-identical artifacts. Each job stores a reproducibility manifest, and a job can be re-run from it.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l3-8 4 16 3-8h6"/></svg></div>
+        <h3>Offline and private</h3>
+        <p>Air-gapped by default, no telemetry, no runtime downloads. Network egress is refused unless a tool declares the capability, air-gapped mode is off and the host is on an allowlist.</p>
+      </article>
+      <article class="card reveal">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Honest about maturity</h3>
+        <p>Every tool is labelled experimental, and a validated label cannot be self-declared. The scorecard states what was measured, on what data, and nothing more.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="use-cases" class="honest" style="background:var(--bg-soft)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Use cases</p>
+      <h2>One platform across the investigation.</h2>
+      <p>Pick a scenario to see which tools apply. Every tool named below is registered in the platform today; the notes call out what each one cannot do.</p>
+    </div>
+    <div class="uc-layout">
+      <div class="uc-tabs" role="tablist" aria-label="Use cases" aria-orientation="vertical" id="uc-tabs"></div>
+      <div id="uc-panels"></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIFECYCLE -->
+<section id="lifecycle">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Evidence lifecycle</p>
+      <h2>From seizure to signed report, one traceable path.</h2>
+      <p>Evidence moves through enforced states. Illegal jumps are rejected, and every transition is recorded in the audit log and the chain of custody.</p>
+    </div>
+    <ol class="flow reveal" style="list-style:none;margin:0;padding:0">
+      <li class="step"><span class="k">01 &middot; REGISTER</span><h3>Identify and register</h3><p>Case, legal authority and scope are recorded. A QR label payload is generated for the exhibit.</p></li>
+      <li class="step"><span class="k">02 &middot; ACQUIRE</span><h3>Acquire or import</h3><p>Raw imaging with SHA-256 and SHA-512, read-error log and a signed manifest, or import a third-party image.</p></li>
+      <li class="step"><span class="k">03 &middot; VERIFY</span><h3>Verify and preserve</h3><p>The stored copy is re-hashed against the recorded digests. A mismatch moves the item to integrity failed.</p></li>
+      <li class="step"><span class="k">04 &middot; EXAMINE</span><h3>Examine</h3><p>Tools run as recorded jobs on the working copy. Output is deterministic and hash-recorded.</p></li>
+      <li class="step"><span class="k">05 &middot; REVIEW</span><h3>Review findings</h3><p>Findings cite artifacts. Pending findings stay out of reports until an examiner accepts them.</p></li>
+      <li class="step"><span class="k">06 &middot; REPORT</span><h3>Report and close</h3><p>Signed HTML, PDF and JSON reports with section 63 support data, then approved disposal or legal hold.</p></li>
+    </ol>
+    <div class="integrity">
+      <div class="card reveal"><h3>Chain of custody</h3><p>Transfers need multi-level approval. Access alerts are raised and recorded, and a custody package can be exported for hand-over.</p></div>
+      <div class="card reveal"><h3>Legal hold and disposal</h3><p>Legal holds block disposal. Disposal needs approval from configured levels and is itself audited.</p></div>
+      <div class="card reveal"><h3>Role-based access</h3><p>Eight roles from system administrator to independent auditor. Case-scoped permissions apply only to assigned members.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPABILITIES -->
+<section id="capabilities" style="background:var(--bg-soft);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Capabilities</p>
+      <h2>Everything an examiner needs in one place.</h2>
+    </div>
+    <div class="feat">
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/></svg></div><div><h3>Unified timeline</h3><p>One normalised UTC timeline across every artifact, with the original timestamp and zone knowledge preserved. Histogram, clusters and a mactime export.</p></div></article>
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></div><div><h3>Full-text artifact search</h3><p>SQLite FTS5 search over normalised artifacts with facets, tags and examiner annotations.</p></div></article>
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7l8 1M7 8l4 8M17 10l-4 6"/></svg></div><div><h3>Knowledge graph and correlation</h3><p>Entities and relations merged across artifacts, with time-window and shared-entity correlation. Inferred links are labelled as inferred.</p></div></article>
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div><h3>Cited, extractive assistant</h3><p>Keyword retrieval with answers where every statement cites an artifact. No bundled language model, no network, and an examiner must approve before it becomes a finding.</p></div></article>
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></div><div><h3>Court-oriented reports</h3><p>Templates follow the 13 sections of the PLAN report model, in HTML, PDF and JSON, signed and hash-recorded, with support data for a section 63 BSA certificate.</p></div></article>
+      <article class="card reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></div><div><h3>Built-in validation</h3><p>Known-answer suites and synthetic benchmarks feed a scorecard. It is self-testing, it is not independent validation, and the page says so.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Tool catalogue</p>
+      <h2>60 examination tools, each with stated limits.</h2>
+      <p>Search by name or artifact kind, and filter by area. The "Limitation" column is the first limitation each tool declares about itself. All tools are experimental.</p>
+    </div>
+    <div class="cat-bar">
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <label class="sr-only" for="q">Search tools</label>
+        <input id="q" type="search" placeholder="Search tools, e.g. ntfs, pcap, yara" autocomplete="off">
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by area"></div>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+    <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tool catalogue table">
+      <table>
+        <caption>INDO-DFIR tool catalogue</caption>
+        <thead><tr><th scope="col">Tool ID</th><th scope="col">Area</th><th scope="col">What it does</th><th scope="col">Produces</th><th scope="col">Limitation</th><th scope="col">Maturity</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="cat-foot">Generated from the live registry with <code>indo-dfir tools list</code>. Run any of them with <code>indo-dfir tools run &lt;tool_id&gt;</code>.</p>
+  </div>
+</section>
+
+<!-- INTERFACES -->
+<section id="interfaces" style="background:var(--bg-soft);border-block:1px solid var(--line)">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Interfaces</p>
+      <h2>Terminal, browser or desktop. Same platform underneath.</h2>
+      <p>All four surfaces call one service layer, so permissions, audit and custody behave identically wherever you work.</p>
+    </div>
+    <div class="surfaces">
+      <article class="surface-card reveal"><h3>Command line</h3><p>Scriptable, with <code>--json</code> output. Case, evidence, acquisition, tools, timeline, report, verify and validate.</p><code>indo-dfir --help</code></article>
+      <article class="surface-card reveal"><h3>Terminal UI</h3><p>A Textual interface with tabbed tables for cases, evidence, jobs and more, for work over SSH or on a bare console.</p><code>indo-dfir tui</code></article>
+      <article class="surface-card reveal"><h3>Web dashboard</h3><p>A dependency-free dashboard on localhost, with a strict content security policy, CSRF protection and dark and light themes.</p><code>indo-dfir serve</code></article>
+      <article class="surface-card reveal"><h3>Windows desktop app</h3><p>A windowed <code>.exe</code> that starts a loopback-only server behind a one-time launch token and opens the dashboard in WebView2.</p><code>indo-dfir-desktop.exe</code></article>
+    </div>
+    <div class="shots reveal">
+      <div class="shot-tabs" role="group" aria-label="Choose a dashboard screenshot" id="shot-tabs"></div>
+      <div id="shot-panes"></div>
+      <p class="theme-note">Screenshots show synthetic demo data and follow your colour theme. The interface follows the IBM Carbon design system as an independent implementation; it is not IBM software and is not endorsed by IBM.</p>
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Quick start</p>
+      <h2>From clone to a verified case in minutes.</h2>
+      <p>Requires Python 3.11 or newer. Commands use the Windows virtual environment layout; on Linux or macOS use <code>.venv/bin/python</code>.</p>
+    </div>
+    <div class="qs">
+      <div class="code reveal">
+        <div class="code-head"><span>1 &middot; Install</span><button class="copy" type="button" data-copy="install">Copy</button></div>
+<pre id="install" tabindex="0"><span class="c"># create an environment and install</span>
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -e .[dev]
+
+<span class="c"># create the data directory and the first administrator</span>
+indo-dfir init --admin-user admin --admin-password "&lt;strong password&gt;"
+indo-dfir doctor</pre>
+      </div>
+      <div class="code reveal">
+        <div class="code-head"><span>2 &middot; Open the dashboard</span><button class="copy" type="button" data-copy="serve">Copy</button></div>
+<pre id="serve" tabindex="0"><span class="c"># web dashboard on loopback</span>
+indo-dfir serve --host 127.0.0.1 --port 8765
+<span class="c"># then open http://127.0.0.1:8765/</span>
+
+<span class="c"># or the terminal UI</span>
+indo-dfir tui</pre>
+      </div>
+      <div class="code reveal full">
+        <div class="code-head"><span>3 &middot; Work a case from the terminal</span><button class="copy" type="button" data-copy="case">Copy</button></div>
+<pre id="case" tabindex="0"><span class="c"># the demo data is synthetic. DEMO ONLY passwords are listed in the README.</span>
+python scripts/seed_demo.py .run/demo_data
+export INDO_DATA_DIR=.run/demo_data INDO_USER=examiner INDO_PASSWORD='&lt;demo password&gt;'
+
+indo-dfir case list
+indo-dfir evidence list --case-id CASE-2026-002
+indo-dfir tools run network.pcap_analyze --case-id CASE-2026-002 --evidence-id EV-2026-000002
+indo-dfir timeline CASE-2026-002
+indo-dfir report CASE-2026-002 --formats html,json,pdf
+indo-dfir verify                <span class="c"># audit chain and evidence copies (run as the auditor)</span></pre>
+      </div>
+    </div>
+    <p class="disclaimer">Windows executable: <code>python scripts/build_exe.py --clean</code> produces <code>indo-dfir.exe</code> and <code>indo-dfir-desktop.exe</code>, a portable zip and <code>SHA256SUMS.txt</code>. The executables are not code-signed, so Windows SmartScreen may warn. Verify the checksum before use.</p>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="trust" class="honest">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Trust and limits</p>
+      <h2>What this is, and what it is not yet.</h2>
+      <p>Forensic software is only useful if its limits are stated plainly. This project would rather under-claim.</p>
+    </div>
+    <div class="cols2">
+      <div class="panel yes reveal">
+        <h3>What exists today</h3>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>A working service kernel, 24 services and 60 tools, with 247 automated tests.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Signed, hash-chained audit and custody with a standalone verifier.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Cross-checks against independent implementations (Sleuth Kit, dissect, scapy) on synthetic images.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Hostile-input handling: bounded loops, cycle detection and mutation tests for every parser.</li>
+        </ul>
+      </div>
+      <div class="panel no reveal">
+        <h3>What it does not claim</h3>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>Independent validation, accreditation, ISO/IEC 17025 conformity or court testing.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>Testing on real-world evidence. All test data is synthetic, so expect parser gaps.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>Decryption of messaging apps, live phone or PLC acquisition, full memory forensics or trained ML models.</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"/></svg>That a report is admissible. It produces support data for a section 63 certificate, not the certificate.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:56px">
+      <h3 style="font-size:24px;margin-bottom:20px">Standards and law it is designed to support</h3>
+      <div class="std">
+        <div><b>Bharatiya Sakshya Adhiniyam, 2023</b><span>Section 63 support data for electronic records</span></div>
+        <div><b>IT Act 2000 and BNSS 2023</b><span>Role model, scope checks and audit trail</span></div>
+        <div><b>DPDP Act 2023</b><span>Offline default, role access, case scoping, approved disposal</span></div>
+        <div><b>ISO/IEC 27037</b><span>Identification, collection, acquisition, preservation</span></div>
+        <div><b>ISO/IEC 27041, 27042, 27043</b><span>Method assurance, interpretation, investigation process</span></div>
+        <div><b>NIST SP 800-86</b><span>Forensic techniques in incident response</span></div>
+      </div>
+      <p class="disclaimer">This mapping states what features are intended to support. It is not a claim of compliance, certification or admissibility, and it is not legal advice. Section numbers must be checked against the current official text, and counsel should review any use in proceedings.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="eyebrow">Roadmap</p>
+      <h2>Eight workstreams, one partial slice of each.</h2>
+      <p>The plan describes workstreams A to H over a 30 month programme. The repository implements a first slice of each, and independent validation and pilot phases have not started.</p>
+    </div>
+    <div class="road">
+      <article class="card reveal"><h3>A &middot; Computer, mobile, cloud, network, IoT <span class="state">partial</span></h3><p>NTFS, FAT and exFAT, ext2/3/4, MBR and GPT, registry, event logs, browser, email, mobile logical, cloud audit logs and PCAP.</p></article>
+      <article class="card reveal"><h3>B &middot; Acquisition and preservation <span class="state">partial</span></h3><p>Raw imaging, EWF, VHD, VHDX, VMDK and QCOW2 readers, and import acquisition. No write-blocker or hardware imager integration.</p></article>
+      <article class="card reveal"><h3>C &middot; Memory, malware, recovery <span class="state">partial</span></h3><p>Memory string triage, static malware analysis with YARA-X, sandbox plan and report ingest, carving and deleted-file recovery with confidence.</p></article>
+      <article class="card reveal"><h3>D &middot; Encrypted communications <span class="state">minimal</span></h3><p>Plain SQLite message tables on lawfully obtained data. Encrypted databases are reported and never decrypted.</p></article>
+      <article class="card reveal"><h3>E &middot; AI-assisted analysis <span class="state">partial</span></h3><p>Correlation, knowledge graph, cited extractive assistant and a controlled agent gateway with fixed workflows.</p></article>
+      <article class="card reveal"><h3>F, G, H &middot; Integrity, validation, OT <span class="state">partial</span></h3><p>Signed audit and custody, validation scorecard, and Modbus, DNP3 and S7comm decoding plus firmware inspection. No live PLC access, by design.</p></article>
+    </div>
+  </div>
+</section>
+<section class="cta-band" aria-labelledby="cta-title">
+  <div class="wrap">
+    <h2 id="cta-title">Help build forensic tooling you can verify.</h2>
+    <p>INDO-DFIR is early and needs examiners, parser authors and reviewers. Read the engineering guide, run the tests, and challenge the claims.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#quickstart">Quick start</a>
+      <a class="btn btn-secondary" href="#trust">Read the limits first</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <span class="foot-brand">INDO-DFIR</span>
+        <p>Indigenous Digital Forensics, Investigation and Evidence Intelligence Platform. Offline-first, verifiable, honest about its limits.</p>
+      </div>
+      <div>
+        <h3>Platform</h3>
+        <ul><li><a href="#principles">Principles</a></li><li><a href="#use-cases">Use cases</a></li><li><a href="#lifecycle">Evidence lifecycle</a></li><li><a href="#tools">Tool catalogue</a></li></ul>
+      </div>
+      <div>
+        <h3>Use</h3>
+        <ul><li><a href="#interfaces">Interfaces</a></li><li><a href="#quickstart">Quick start</a></li><li><a href="#trust">Trust and limits</a></li><li><a href="#roadmap">Roadmap</a></li></ul>
+      </div>
+      <div>
+        <h3>Repository docs</h3>
+        <ul><li>README.md</li><li>docs/architecture/</li><li>docs/legal/mapping.md</li><li>SECURITY.md</li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>INDO-DFIR 0.1.0 &middot; Experimental software, not independently validated.</span>
+      <span>Set in Google Sans (SIL Open Font License 1.1). Screenshots use synthetic data only.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+
+/* ---------- catalogue data, exported from the live tool registry (60 tools) ---------- */
+const TOOLS = [
+  {
+    "id": "acquire.cloud_import",
+    "name": "Cloud log importer",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Cloud log importer: validate, hash and store evidence supplied by another party.",
+    "accepts": [
+      "cloud_logs"
+    ],
+    "produces": [
+      "acquire.import_result"
+    ],
+    "limit": "Provenance before import is not verified."
+  },
+  {
+    "id": "acquire.disk_raw",
+    "name": "Raw disk imager",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Create a raw image of a file or device with SHA-256/512, read error log and manifest.",
+    "accepts": [
+      "raw",
+      "device"
+    ],
+    "produces": [
+      "acquire.disk_image"
+    ],
+    "limit": "No software write blocking: use a hardware write blocker for devices."
+  },
+  {
+    "id": "acquire.iot_import",
+    "name": "IoT dump importer",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "IoT dump importer: validate, hash and store evidence supplied by another party.",
+    "accepts": [
+      "firmware",
+      "flash_dump",
+      "serial_log"
+    ],
+    "produces": [
+      "acquire.import_result"
+    ],
+    "limit": "Provenance before import is not verified."
+  },
+  {
+    "id": "acquire.memory_import",
+    "name": "Memory dump importer",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Memory dump importer: validate, hash and store evidence supplied by another party.",
+    "accepts": [
+      "memory_dump"
+    ],
+    "produces": [
+      "acquire.import_result"
+    ],
+    "limit": "Provenance before import is not verified."
+  },
+  {
+    "id": "acquire.mobile_import",
+    "name": "Mobile backup importer",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Mobile backup importer: validate, hash and store evidence supplied by another party.",
+    "accepts": [
+      "android_backup",
+      "ios_backup"
+    ],
+    "produces": [
+      "acquire.import_result"
+    ],
+    "limit": "Provenance before import is not verified."
+  },
+  {
+    "id": "acquire.pcap_import",
+    "name": "Packet capture importer",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Packet capture importer: validate, hash and store evidence supplied by another party.",
+    "accepts": [
+      "pcap",
+      "pcapng"
+    ],
+    "produces": [
+      "acquire.import_result"
+    ],
+    "limit": "Provenance before import is not verified."
+  },
+  {
+    "id": "image.export_raw",
+    "name": "Export image as raw",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Write the logical content of an image container as a raw file with hashes.",
+    "accepts": [
+      "e01",
+      "ewf",
+      "vhd",
+      "vhdx",
+      "vmdk",
+      "qcow2",
+      "split_raw",
+      "raw"
+    ],
+    "produces": [
+      "evidence.image_info"
+    ],
+    "limit": "EWF v2 (Ex01), differencing/delta disks and encrypted images are not supported."
+  },
+  {
+    "id": "image.info",
+    "name": "Image container information",
+    "ws": "B",
+    "category": "acquisition",
+    "maturity": "experimental",
+    "summary": "Identify an image format, report its logical size and optionally hash the content.",
+    "accepts": [
+      "e01",
+      "ewf",
+      "vhd",
+      "vhdx",
+      "vmdk",
+      "qcow2",
+      "split_raw",
+      "raw"
+    ],
+    "produces": [
+      "evidence.image_info"
+    ],
+    "limit": "EWF v2 (Ex01), differencing/delta disks and encrypted images are not supported."
+  },
+  {
+    "id": "cloud.audit_logs",
+    "name": "Cloud audit log analyser",
+    "ws": "A",
+    "category": "cloud",
+    "maturity": "experimental",
+    "summary": "Normalise CloudTrail, Azure, Google Workspace and O365 JSON audit logs and flag risky actions.",
+    "accepts": [
+      "json",
+      "folder"
+    ],
+    "produces": [
+      "cloud.event",
+      "cloud.finding"
+    ],
+    "limit": "Offline analysis of exported JSON only; no API collection."
+  },
+  {
+    "id": "comm.messaging_db",
+    "name": "Messaging database parser",
+    "ws": "D",
+    "category": "communication",
+    "maturity": "experimental",
+    "summary": "WhatsApp, Telegram and Signal style SQLite message tables.",
+    "accepts": [
+      "sqlite",
+      "folder"
+    ],
+    "produces": [
+      "comm.message",
+      "comm.database"
+    ],
+    "limit": "Encrypted databases (SQLCipher, WhatsApp cryptNN, Signal key store) are reported but never decrypted; no keys are recovered."
+  },
+  {
+    "id": "browser.history",
+    "name": "Browser artefacts",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Chromium, Firefox and Safari history, downloads and cookie metadata.",
+    "accepts": [
+      "sqlite",
+      "folder"
+    ],
+    "produces": [
+      "browser.visit",
+      "browser.download",
+      "browser.cookie"
+    ],
+    "limit": "Works on a copy of the database; WAL content is used only if SQLite can read it."
+  },
+  {
+    "id": "email.parse",
+    "name": "E-mail parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "EML and MBOX headers and attachments; basic MSG.",
+    "accepts": [
+      "eml",
+      "mbox",
+      "msg",
+      "folder"
+    ],
+    "produces": [
+      "email.message",
+      "email.attachment"
+    ],
+    "limit": "Message bodies are not stored."
+  },
+  {
+    "id": "fat.entries",
+    "name": "FAT/exFAT directory parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Lists FAT12/16/32 and exFAT entries including long names and deleted entries.",
+    "accepts": [
+      "disk_image",
+      "fat_volume"
+    ],
+    "produces": [
+      "fs.info",
+      "fs.file",
+      "fat.dir_entry"
+    ],
+    "limit": "Deleted file data is assumed contiguous from the first cluster."
+  },
+  {
+    "id": "linux.auth_log",
+    "name": "Auth log parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Classifies SSH, sudo, session and useradd lines of auth.log or secure.",
+    "accepts": [
+      "auth_log"
+    ],
+    "produces": [
+      "linux.auth_event"
+    ],
+    "limit": "Syslog lines carry no year or zone: set assume_year and source_tz, else no time is emitted."
+  },
+  {
+    "id": "linux.bash_history",
+    "name": "Shell history parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Reads bash or zsh history, applying '#epoch' timestamp lines when present.",
+    "accepts": [
+      "shell_history"
+    ],
+    "produces": [
+      "linux.bash_history"
+    ],
+    "limit": "History without timestamps has no times; history is user editable and incomplete."
+  },
+  {
+    "id": "linux.cron",
+    "name": "Crontab parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses crontab and /etc/cron.d style files (system format when a user column exists).",
+    "accepts": [
+      "crontab"
+    ],
+    "produces": [
+      "linux.cron_entry"
+    ],
+    "limit": "Cannot tell user crontabs from system crontabs; the user is a best guess."
+  },
+  {
+    "id": "linux.passwd",
+    "name": "passwd file parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses /etc/passwd; /etc/shadow is reduced to password state and change dates (no hashes).",
+    "accepts": [
+      "passwd"
+    ],
+    "produces": [
+      "linux.account"
+    ],
+    "limit": "Shadow file handling: only metadata is kept; the hash field is never stored."
+  },
+  {
+    "id": "linux.systemd",
+    "name": "systemd unit parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Extracts ExecStart, User and WantedBy from a unit file.",
+    "accepts": [
+      "systemd_unit"
+    ],
+    "produces": [
+      "linux.systemd_unit"
+    ],
+    "limit": "Drop-in overrides and templated instances are not merged."
+  },
+  {
+    "id": "linux.utmp",
+    "name": "utmp/wtmp parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses 384 byte glibc utmp records (utmp, wtmp, btmp).",
+    "accepts": [
+      "utmp"
+    ],
+    "produces": [
+      "linux.login_record"
+    ],
+    "limit": "Only the 64 bit glibc layout (384 byte records) is supported."
+  },
+  {
+    "id": "ntfs.indx",
+    "name": "NTFS INDX parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Reads directory $INDEX_ALLOCATION blocks and carves file names from their slack space.",
+    "accepts": [
+      "disk_image",
+      "ntfs_volume"
+    ],
+    "produces": [
+      "ntfs.index_entry"
+    ],
+    "limit": "Slack entries are carved heuristically and may be partial or stale."
+  },
+  {
+    "id": "ntfs.logfile",
+    "name": "NTFS $LogFile summary",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Reports $LogFile restart area and record page statistics.",
+    "accepts": [
+      "disk_image",
+      "ntfs_volume"
+    ],
+    "produces": [
+      "ntfs.logfile_info"
+    ],
+    "limit": "Log records (redo/undo operations) are not decoded."
+  },
+  {
+    "id": "ntfs.mft",
+    "name": "NTFS MFT parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Lists every MFT record (live and deleted) with $SI and $FN times, streams and timestomp hints.",
+    "accepts": [
+      "disk_image",
+      "ntfs_volume"
+    ],
+    "produces": [
+      "fs.info",
+      "fs.file",
+      "ntfs.mft_record"
+    ],
+    "limit": "Compressed and encrypted data are listed but not decoded."
+  },
+  {
+    "id": "ntfs.usn",
+    "name": "NTFS USN journal parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses USN_RECORD_V2 entries from $Extend/$UsnJrnl:$J.",
+    "accepts": [
+      "disk_image",
+      "ntfs_volume"
+    ],
+    "produces": [
+      "ntfs.usn_record"
+    ],
+    "limit": "Only USN_RECORD_V2 is decoded."
+  },
+  {
+    "id": "registry.hive_artifacts",
+    "name": "Registry hive artifact extractor",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses a registry hive and extracts UserAssist, ShimCache, Amcache, BAM, ShellBags, USB, Run keys and SAM names.",
+    "accepts": [
+      "registry_hive"
+    ],
+    "produces": [
+      "registry.hive",
+      "registry.userassist",
+      "registry.shimcache",
+      "registry.amcache",
+      "registry.bam",
+      "registry.shellbag",
+      "registry.usb",
+      "registry.runkey",
+      "registry.account",
+      "registry.system_info"
+    ],
+    "limit": "Transaction logs are not replayed; dirty hives may miss recent changes."
+  },
+  {
+    "id": "registry.txlog",
+    "name": "Registry transaction log inspector",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Lists HvLE entries of .LOG1/.LOG2 files without replaying them.",
+    "accepts": [
+      "registry_log"
+    ],
+    "produces": [
+      "registry.txlog"
+    ],
+    "limit": "Only the Windows 8.1 and later HvLE format; logs are not replayed."
+  },
+  {
+    "id": "volume.lost_partitions",
+    "name": "Lost partition scan",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Scans unpartitioned gaps for NTFS, exFAT and FAT boot sectors.",
+    "accepts": [
+      "disk_image"
+    ],
+    "produces": [
+      "volume.partition"
+    ],
+    "limit": "Only boot sector signatures at 512 byte boundaries are used."
+  },
+  {
+    "id": "volume.partitions",
+    "name": "Partition table parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Lists MBR, extended, GPT, BSD and LVM2 structures and unpartitioned gaps.",
+    "accepts": [
+      "disk_image"
+    ],
+    "produces": [
+      "volume.partition",
+      "volume.table",
+      "volume.gap"
+    ],
+    "limit": "LVM2 logical volumes are named but not mapped to byte ranges."
+  },
+  {
+    "id": "windows.evtx",
+    "name": "EVTX reader",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Reads EVTX chunks and records; exposes record id, time and raw substitution values.",
+    "accepts": [
+      "evtx"
+    ],
+    "produces": [
+      "windows.evtx_event"
+    ],
+    "limit": "Event ids and message text are not resolved; substitution values are raw."
+  },
+  {
+    "id": "windows.jumplist",
+    "name": "Jump list parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Extracts LNK entries from automaticDestinations (CFB) and customDestinations files.",
+    "accepts": [
+      "jumplist"
+    ],
+    "produces": [
+      "windows.jumplist_entry"
+    ],
+    "limit": "DestList metadata (pin state, access counts) is not decoded."
+  },
+  {
+    "id": "windows.lnk",
+    "name": "LNK parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses Windows shell link files: target path, arguments and target timestamps.",
+    "accepts": [
+      "lnk"
+    ],
+    "produces": [
+      "windows.lnk"
+    ],
+    "limit": "Shell item ID lists, tracker and extra data blocks are not decoded."
+  },
+  {
+    "id": "windows.prefetch",
+    "name": "Prefetch parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses uncompressed SCCA prefetch files (versions 17, 23, 26, 30).",
+    "accepts": [
+      "prefetch"
+    ],
+    "produces": [
+      "windows.prefetch"
+    ],
+    "limit": "MAM compressed prefetch (Windows 10 default) is not supported."
+  },
+  {
+    "id": "windows.recycle_bin",
+    "name": "Recycle Bin $I parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses $I metadata files (version 1 and 2): original path, size, deletion time.",
+    "accepts": [
+      "recycle_bin_i"
+    ],
+    "produces": [
+      "windows.recycle_bin"
+    ],
+    "limit": "The matching $R content file is not located."
+  },
+  {
+    "id": "windows.scheduled_task",
+    "name": "Scheduled task XML parser",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Parses Task Scheduler XML definitions (UTF-16 or UTF-8).",
+    "accepts": [
+      "scheduled_task"
+    ],
+    "produces": [
+      "windows.scheduled_task"
+    ],
+    "limit": "Binary Tasks cache and legacy .job files are not parsed."
+  },
+  {
+    "id": "windows.services",
+    "name": "Services from SYSTEM hive",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Lists service configuration under ControlSet001\\Services.",
+    "accepts": [
+      "registry_hive"
+    ],
+    "produces": [
+      "windows.service"
+    ],
+    "limit": "Only ControlSet001 is read; deleted services are not recovered."
+  },
+  {
+    "id": "windows.srum",
+    "name": "SRUM database header check",
+    "ws": "A",
+    "category": "computer",
+    "maturity": "experimental",
+    "summary": "Best effort: validates the ESE header of SRUDB.dat and reports basic facts.",
+    "accepts": [
+      "srum"
+    ],
+    "produces": [
+      "windows.srum_db"
+    ],
+    "limit": "SRUM tables are NOT decoded; use a full ESE parser. Header facts only."
+  },
+  {
+    "id": "apfs.volumes",
+    "name": "APFS container and volumes",
+    "ws": "A",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "Read the APFS container superblock and list volumes (best effort).",
+    "accepts": [
+      "apfs"
+    ],
+    "produces": [
+      "fs.info",
+      "apfs.volume"
+    ],
+    "limit": "Only container and volume metadata; no files, directories or snapshots."
+  },
+  {
+    "id": "ext.info",
+    "name": "ext volume information",
+    "ws": "A",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "Read the ext2/3/4 superblock: label, UUID, geometry, features.",
+    "accepts": [
+      "ext2",
+      "ext3",
+      "ext4"
+    ],
+    "produces": [
+      "fs.info"
+    ],
+    "limit": "No inline data, encryption or bigalloc support."
+  },
+  {
+    "id": "ext.journal",
+    "name": "ext jbd2 journal transactions",
+    "ws": "C",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "List jbd2 journal transactions and the blocks they log.",
+    "accepts": [
+      "ext3",
+      "ext4"
+    ],
+    "produces": [
+      "ext.journal_transaction"
+    ],
+    "limit": "Linear heuristic scan; revoke blocks are ignored."
+  },
+  {
+    "id": "fs.extract",
+    "name": "Extract files from a file system",
+    "ws": "A",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "Copy selected files from any supported file system into the job output folder.",
+    "accepts": [
+      "filesystem"
+    ],
+    "produces": [
+      "fs.file"
+    ],
+    "limit": "Names are sanitised; no permissions, ownership or times are restored."
+  },
+  {
+    "id": "fs.hash",
+    "name": "Hash files in a file system",
+    "ws": "A",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "SHA-256 and SHA-512 of every regular file matching a pattern.",
+    "accepts": [
+      "filesystem"
+    ],
+    "produces": [
+      "fs.file"
+    ],
+    "limit": "Files over max_file_bytes are skipped and noted."
+  },
+  {
+    "id": "fs.list",
+    "name": "List file system entries",
+    "ws": "A",
+    "category": "filesystem",
+    "maturity": "experimental",
+    "summary": "Walk any supported file system and emit one fs.file per entry, live and deleted.",
+    "accepts": [
+      "filesystem"
+    ],
+    "produces": [
+      "fs.info",
+      "fs.file"
+    ],
+    "limit": "Coverage depends on the driver; see each driver's limitations."
+  },
+  {
+    "id": "correlation.run",
+    "name": "Correlation rules",
+    "ws": "E",
+    "category": "intelligence",
+    "maturity": "experimental",
+    "summary": "Time window and shared entity correlation, timestamp contradictions.",
+    "accepts": [
+      "artifacts"
+    ],
+    "produces": [
+      "correlation.result"
+    ],
+    "limit": "Results are inferred and need examiner review."
+  },
+  {
+    "id": "graph.build",
+    "name": "Knowledge graph builder",
+    "ws": "E",
+    "category": "intelligence",
+    "maturity": "experimental",
+    "summary": "Merge artifact entities and relations into graph edge artifacts.",
+    "accepts": [
+      "artifacts"
+    ],
+    "produces": [
+      "graph.edge"
+    ],
+    "limit": "Entities are merged by exact type and value only; no fuzzy resolution."
+  },
+  {
+    "id": "ml.activity_anomaly",
+    "name": "Activity volume outliers",
+    "ws": "E",
+    "category": "intelligence",
+    "maturity": "experimental",
+    "summary": "Flag hours with unusual artifact volume (median and MAD z-score).",
+    "accepts": [
+      "artifacts"
+    ],
+    "produces": [
+      "ml.anomaly"
+    ],
+    "limit": "Needs at least 6 hourly buckets of timestamped artifacts."
+  },
+  {
+    "id": "malware.classify",
+    "name": "Malware feature extraction and scoring",
+    "ws": "C",
+    "category": "malware",
+    "maturity": "experimental",
+    "summary": "Extract static features and score with a hash-verified model or a labelled heuristic.",
+    "accepts": [
+      "pe",
+      "elf",
+      "macho",
+      "file"
+    ],
+    "produces": [
+      "malware.features",
+      "malware.classification",
+      "malware.model_card"
+    ],
+    "limit": "The built-in heuristic is untrained and untested on real malware corpora."
+  },
+  {
+    "id": "malware.sandbox_plan",
+    "name": "Sandbox run planner",
+    "ws": "C",
+    "category": "malware",
+    "maturity": "experimental",
+    "summary": "Create a deterministic sandbox run plan for a sample. Does not execute it.",
+    "accepts": [
+      "file"
+    ],
+    "produces": [
+      "malware.sandbox_plan"
+    ],
+    "limit": "Planning only. Execution must happen in a separate isolated sandbox."
+  },
+  {
+    "id": "malware.sandbox_report_ingest",
+    "name": "Sandbox report ingest",
+    "ws": "C",
+    "category": "malware",
+    "maturity": "experimental",
+    "summary": "Normalise a JSON sandbox report (Cuckoo/CAPE style) into behaviour records.",
+    "accepts": [
+      "sandbox_report_json"
+    ],
+    "produces": [
+      "malware.sandbox_report",
+      "malware.sandbox_behavior"
+    ],
+    "limit": "Reads Cuckoo/CAPE style keys only (info, behavior.summary, network, signatures)."
+  },
+  {
+    "id": "malware.static_analyze",
+    "name": "Static malware analysis",
+    "ws": "C",
+    "category": "malware",
+    "maturity": "experimental",
+    "summary": "Hashes, fuzzy hash, entropy, PE/ELF/Mach-O structure, imports, IOCs and YARA-X matches.",
+    "accepts": [
+      "pe",
+      "elf",
+      "macho",
+      "file"
+    ],
+    "produces": [
+      "malware.static_summary",
+      "malware.section",
+      "malware.import",
+      "malware.ioc",
+      "malware.yara_match"
+    ],
+    "limit": "Imports are parsed for PE only; ELF and Mach-O report headers and sections only."
+  },
+  {
+    "id": "memory.scan",
+    "name": "Memory image string triage",
+    "ws": "C",
+    "category": "memory",
+    "maturity": "experimental",
+    "summary": "Detect LiME/crash/raw memory images and extract indicator, process and endpoint candidates.",
+    "accepts": [
+      "memory_image",
+      "lime",
+      "raw"
+    ],
+    "produces": [
+      "memory.image",
+      "memory.region",
+      "memory.string_hit",
+      "memory.process_candidate",
+      "memory.network_candidate"
+    ],
+    "limit": "String heuristics only: no page table walk, no EPROCESS or task_struct parsing."
+  },
+  {
+    "id": "mobile.logical",
+    "name": "Mobile logical artefacts",
+    "ws": "A",
+    "category": "mobile",
+    "maturity": "experimental",
+    "summary": "Android and iOS SMS, calls, contacts, ADB backup header and Manifest.db.",
+    "accepts": [
+      "folder",
+      "ab",
+      "sqlite"
+    ],
+    "produces": [
+      "mobile.sms",
+      "mobile.call",
+      "mobile.contact",
+      "mobile.backup_info",
+      "mobile.backup_file"
+    ],
+    "limit": "Encrypted ADB backups and encrypted iOS backups are reported, not decrypted."
+  },
+  {
+    "id": "network.pcap_analyze",
+    "name": "PCAP analyzer",
+    "ws": "A",
+    "category": "network",
+    "maturity": "experimental",
+    "summary": "Parse pcap/pcapng into flows, DNS, HTTP requests and TLS SNI.",
+    "accepts": [
+      "pcap",
+      "pcapng"
+    ],
+    "produces": [
+      "network.capture",
+      "network.flow",
+      "network.dns",
+      "network.http_request",
+      "network.tls_client_hello"
+    ],
+    "limit": "No TCP stream reassembly: HTTP and TLS are read from single segments only."
+  },
+  {
+    "id": "ot.firmware_inspect",
+    "name": "Firmware inspector",
+    "ws": "A",
+    "category": "ot_embedded",
+    "maturity": "experimental",
+    "summary": "Find squashfs, cpio and U-Boot structures, entropy map and interesting strings.",
+    "accepts": [
+      "firmware",
+      "flash_dump"
+    ],
+    "produces": [
+      "ot.firmware_component",
+      "ot.firmware_entropy",
+      "ot.firmware_string"
+    ],
+    "limit": "Signature scan only; nothing is decompressed or unpacked."
+  },
+  {
+    "id": "ot.pcap_industrial",
+    "name": "Industrial protocol pcap decoder",
+    "ws": "A",
+    "category": "ot_embedded",
+    "maturity": "experimental",
+    "summary": "Decode Modbus/TCP, DNP3 and S7comm messages from a classic pcap.",
+    "accepts": [
+      "pcap"
+    ],
+    "produces": [
+      "ot.protocol_message"
+    ],
+    "limit": "Classic pcap, Ethernet, IPv4 and TCP only; no reassembly of split or coalesced messages."
+  },
+  {
+    "id": "ot.plc_project",
+    "name": "PLC project metadata",
+    "ws": "A",
+    "category": "ot_embedded",
+    "maturity": "experimental",
+    "summary": "Read controller metadata from Rockwell L5X and list contents of zip based projects.",
+    "accepts": [
+      "plc_project",
+      "l5x"
+    ],
+    "produces": [
+      "ot.plc_project"
+    ],
+    "limit": "Only L5X XML exports and zip container member lists are read."
+  },
+  {
+    "id": "ext.deleted",
+    "name": "ext deleted inode recovery",
+    "ws": "C",
+    "category": "recovery",
+    "maturity": "experimental",
+    "summary": "Recover deleted files from unallocated inodes, directory slack and the journal.",
+    "accepts": [
+      "ext2",
+      "ext3",
+      "ext4"
+    ],
+    "produces": [
+      "recovery.file"
+    ],
+    "limit": "ext4 clears extent maps on delete; content is only recoverable from journal copies."
+  },
+  {
+    "id": "recovery.carve",
+    "name": "Signature file carving",
+    "ws": "C",
+    "category": "recovery",
+    "maturity": "experimental",
+    "summary": "Carve files by header and footer signature from unallocated space or a raw image.",
+    "accepts": [
+      "raw",
+      "ext",
+      "apfs",
+      "filesystem"
+    ],
+    "produces": [
+      "recovery.file"
+    ],
+    "limit": "Fragmented files are not reassembled; only contiguous runs are carved."
+  },
+  {
+    "id": "recovery.deleted",
+    "name": "Deleted entry recovery",
+    "ws": "C",
+    "category": "recovery",
+    "maturity": "experimental",
+    "summary": "Recover deleted entries from any file system driver with a confidence value.",
+    "accepts": [
+      "ext",
+      "apfs",
+      "filesystem"
+    ],
+    "produces": [
+      "recovery.file"
+    ],
+    "limit": "Depends on the driver reporting deleted entries with extents."
+  },
+  {
+    "id": "recovery.slack",
+    "name": "Slack and unallocated space",
+    "ws": "C",
+    "category": "recovery",
+    "maturity": "experimental",
+    "summary": "Report non-zero data in file slack and unallocated blocks of a file system.",
+    "accepts": [
+      "ext",
+      "apfs",
+      "filesystem"
+    ],
+    "produces": [
+      "recovery.slack"
+    ],
+    "limit": "Slack is computed from size and allocated size; drivers that report no extents give none."
+  },
+  {
+    "id": "timeline.normalize",
+    "name": "Timeline normaliser",
+    "ws": "CORE",
+    "category": "timeline",
+    "maturity": "experimental",
+    "summary": "Derive one timeline event per usable timestamp of every timeline kind artifact.",
+    "accepts": [
+      "artifacts"
+    ],
+    "produces": [
+      "timeline.event"
+    ],
+    "limit": "Events inherit the zone knowledge of the source timestamp; assumed zones stay flagged."
+  },
+  {
+    "id": "validation.benchmark",
+    "name": "Synthetic benchmark",
+    "ws": "G",
+    "category": "validation",
+    "maturity": "experimental",
+    "summary": "Builds a synthetic dataset and scores a component against its ground truth.",
+    "accepts": [],
+    "produces": [
+      "validation.score"
+    ],
+    "limit": "Synthetic data only; results do not describe real-world accuracy."
+  }
+];
+
+const AREAS = [
+  ["all", "All"],
+  ["acquisition", "Acquisition"],
+  ["filesystem", "File systems"],
+  ["computer", "Windows, Linux, apps"],
+  ["recovery", "Recovery"],
+  ["memory", "Memory"],
+  ["network", "Network"],
+  ["malware", "Malware"],
+  ["mobile", "Mobile, cloud, comms"],
+  ["ot_embedded", "OT and firmware"],
+  ["intelligence", "Intelligence"],
+  ["core", "Timeline, validation"]
+];
+const AREA_OF = {
+  acquisition: "acquisition", filesystem: "filesystem", computer: "computer", recovery: "recovery",
+  memory: "memory", network: "network", malware: "malware",
+  mobile: "mobile", cloud: "mobile", communication: "mobile",
+  ot_embedded: "ot_embedded", intelligence: "intelligence",
+  timeline: "core", validation: "core"
+};
+
+/* ---------- use cases: tool ids are checked against TOOLS at load time ---------- */
+const USE_CASES = [
+  {
+    id: "disk", title: "Disk and file system examination", sub: "Windows, Linux and removable media",
+    intro: "Identify partitions, walk file systems including deleted entries, and reconstruct user activity from the artefacts a platform leaves behind.",
+    can: [
+      "Find MBR, GPT, extended and LVM2 structures, and scan gaps for lost NTFS, exFAT and FAT partitions.",
+      "List live and deleted entries on NTFS, FAT, exFAT, ext2/3/4, with MFT, USN and index records.",
+      "Extract registry run keys, ShimCache, Amcache, USB history; read event logs, prefetch, LNK and jump lists.",
+      "Hash or extract selected files from any supported file system with SHA-256 and SHA-512."
+    ],
+    tools: ["volume.partitions", "volume.lost_partitions", "fs.list", "fs.hash", "fs.extract", "ntfs.mft", "ntfs.usn", "ntfs.indx", "fat.entries", "ext.info", "registry.hive_artifacts", "windows.evtx", "windows.prefetch", "windows.lnk", "windows.jumplist", "windows.recycle_bin", "windows.scheduled_task", "windows.services"],
+    limit: "NTFS compressed and encrypted data is not decoded, registry transaction logs are listed but not replayed, and APFS reads container and volume metadata only."
+  },
+  {
+    id: "recovery", title: "Deleted data and recovery", sub: "Carving, slack space, deleted entries",
+    intro: "Recover what was removed, and say exactly how sure you are. Recovered content is never labelled as observed.",
+    can: [
+      "Recover deleted entries from any file system driver, each with a confidence value and its basis.",
+      "Carve files by header and footer signature from unallocated space or a raw image.",
+      "Report non-zero data in file slack and unallocated blocks.",
+      "Recover deleted ext inodes from the journal, directory slack and unallocated inodes."
+    ],
+    tools: ["recovery.deleted", "recovery.carve", "recovery.slack", "ext.deleted", "ext.journal", "ntfs.indx", "ntfs.logfile"],
+    limit: "Carving handles contiguous files only. Recovery results depend on the driver reporting deleted entries with their extents."
+  },
+  {
+    id: "memory", title: "Memory and live-response triage", sub: "RAM captures",
+    intro: "Triage a memory capture for indicators when full structure walking is not available, with inferred candidates clearly marked.",
+    can: [
+      "Detect LiME, crash dump and raw memory images.",
+      "Extract indicator strings, process candidates and network endpoint candidates.",
+      "Import a memory capture under custody with hashing, so it can be examined repeatedly."
+    ],
+    tools: ["acquire.memory_import", "memory.scan", "malware.static_analyze"],
+    limit: "String heuristics only. There is no page-table walk or process structure parsing, so candidates are inferred and may be stale or unrelated."
+  },
+  {
+    id: "network", title: "Network and intrusion analysis", sub: "Packet captures",
+    intro: "Turn a capture into flows, names and requests, then line them up against host artefacts on the shared timeline.",
+    can: [
+      "Parse pcap and pcapng into flows, DNS queries, HTTP requests and TLS server names.",
+      "Normalise cloud audit logs from CloudTrail, Azure, Google Workspace and O365 and flag risky actions.",
+      "Correlate events by time window and shared entities, and surface activity-volume outliers."
+    ],
+    tools: ["acquire.pcap_import", "network.pcap_analyze", "cloud.audit_logs", "correlation.run", "ml.activity_anomaly", "timeline.normalize"],
+    limit: "No TCP stream or IP fragment reassembly, so HTTP and TLS are read from single segments. Cloud analysis is offline on exported JSON, with simple rules that need examiner review."
+  },
+  {
+    id: "malware", title: "Malware triage", sub: "Static analysis, sandbox ingest",
+    intro: "Characterise a sample without ever running it on the platform.",
+    can: [
+      "Hash, fuzzy hash, entropy, PE, ELF and Mach-O structure, imports, IOCs and YARA-X matches.",
+      "Build a deterministic sandbox run plan, and ingest a Cuckoo or CAPE style JSON report into behaviour records.",
+      "Score with a hash-verified user model, or a clearly labelled heuristic, with a model card."
+    ],
+    tools: ["malware.static_analyze", "malware.sandbox_plan", "malware.sandbox_report_ingest", "malware.classify"],
+    limit: "Samples are never executed. There is no unpacking, imports are parsed for PE only, and the built-in heuristic is untrained and untested on real malware corpora."
+  },
+  {
+    id: "mobile", title: "Mobile, messaging and cloud", sub: "Logical data only",
+    intro: "Examine data that was lawfully obtained, and be explicit about what is encrypted and left alone.",
+    can: [
+      "Read Android and iOS logical data: SMS, calls, contacts, ADB backup header and iOS Manifest.db.",
+      "Parse WhatsApp, Telegram and Signal style SQLite message tables.",
+      "Extract browser history, downloads and cookie metadata, and parse EML and MBOX mail.",
+      "Import a mobile backup or cloud log set under custody."
+    ],
+    tools: ["acquire.mobile_import", "acquire.cloud_import", "mobile.logical", "comm.messaging_db", "browser.history", "email.parse", "cloud.audit_logs"],
+    limit: "Encrypted backups and databases are reported, never decrypted, and no keys are recovered. Schemas were not validated against real application data."
+  },
+  {
+    id: "ot", title: "OT, IoT and firmware", sub: "Industrial and embedded",
+    intro: "Examine industrial captures and firmware images offline, with no live access to controllers.",
+    can: [
+      "Decode Modbus/TCP, DNP3 and S7comm messages from a capture.",
+      "Read Rockwell L5X controller metadata and list the contents of zip project backups.",
+      "Find squashfs, cpio and U-Boot structures in firmware, with an entropy map and interesting strings.",
+      "Import an IoT or serial dump under custody."
+    ],
+    tools: ["acquire.iot_import", "ot.pcap_industrial", "ot.plc_project", "ot.firmware_inspect"],
+    limit: "Live PLC access is deliberately absent. Capture decoding covers classic pcap, and firmware inspection finds structure but does not unpack."
+  },
+  {
+    id: "custody", title: "Chain of custody and reporting", sub: "Integrity, review, court output",
+    intro: "Keep the paper trail correct while the technical work happens, and produce the report from recorded facts.",
+    can: [
+      "Create a raw image of a file or device with SHA-256 and SHA-512, a read-error log and a signed manifest.",
+      "Read E01, VHD, VHDX, VMDK and QCOW2 images, and export their logical content as raw with hashes.",
+      "Verify the audit chain and every stored evidence copy, and run the validation scorecard.",
+      "Generate signed HTML, PDF and JSON reports that list tools, versions, hashes, limitations and findings."
+    ],
+    tools: ["acquire.disk_raw", "image.info", "image.export_raw", "validation.benchmark", "timeline.normalize"],
+    limit: "Write-blockers and hardware imagers are not integrated. The report provides support data for a section 63 certificate, not the certificate, and needs an expert signature."
+  }
+];
+
+/* ---------- helpers ---------- */
+const $ = (sel, root = document) => root.querySelector(sel);
+const el = (tag, attrs = {}, ...kids) => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === "class") node.className = v;
+    else if (k === "text") node.textContent = v;
+    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
+    else node.setAttribute(k, v);
+  }
+  for (const kid of kids) node.append(kid);
+  return node;
+};
+
+/* ---------- theme ---------- */
+(function theme() {
+  const root = document.documentElement;
+  let saved = null;
+  try { saved = localStorage.getItem("indo-theme"); } catch (e) { saved = null; }
+  if (saved === "light" || saved === "dark") root.dataset.theme = saved;
+  $("#theme").addEventListener("click", () => {
+    const dark = getComputedStyle(root).getPropertyValue("--bg").trim() === "#0b1220";
+    const next = dark ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("indo-theme", next); } catch (e) { /* storage may be disabled */ }
+  });
+})();
+
+/* ---------- mobile menu ---------- */
+(function menu() {
+  const btn = $("#menu"), nav = $("#nav");
+  const close = () => { nav.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+  btn.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    btn.setAttribute("aria-expanded", String(open));
+  });
+  nav.addEventListener("click", (e) => { if (e.target.closest("a")) close(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
+})();
+
+/* ---------- tool catalogue ---------- */
+(function catalogue() {
+  const rows = $("#rows"), count = $("#count"), q = $("#q"), chips = $("#chips");
+  let area = "all";
+  $("#s-tools").textContent = String(TOOLS.length);
+
+  for (const [key, label] of AREAS) {
+    const n = key === "all" ? TOOLS.length : TOOLS.filter((t) => AREA_OF[t.category] === key).length;
+    if (n === 0) continue;
+    chips.append(el("button", {
+      class: "chip", type: "button", "aria-pressed": String(key === area), "data-area": key,
+      text: `${label} (${n})`,
+      onclick: (e) => {
+        area = key;
+        for (const c of chips.children) c.setAttribute("aria-pressed", String(c === e.currentTarget));
+        render();
+      }
+    }));
+  }
+
+  function render() {
+    const needle = q.value.trim().toLowerCase();
+    const shown = TOOLS.filter((t) => {
+      if (area !== "all" && AREA_OF[t.category] !== area) return false;
+      if (!needle) return true;
+      return [t.id, t.name, t.summary, t.produces.join(" "), t.accepts.join(" ")].join(" ").toLowerCase().includes(needle);
+    });
+    rows.replaceChildren();
+    if (shown.length === 0) {
+      rows.append(el("tr", {}, el("td", { colspan: "6", class: "empty", text: "No tools match. Try a shorter search." })));
+    }
+    for (const t of shown) {
+      rows.append(el("tr", {},
+        el("td", { class: "id", text: t.id }),
+        el("td", { class: "ws", text: t.ws }),
+        el("td", { class: "sum", text: t.summary }),
+        el("td", { class: "lim", text: t.produces.join(", ") }),
+        el("td", { class: "lim", text: t.limit }),
+        el("td", {}, el("span", { class: "badge", text: t.maturity }))
+      ));
+    }
+    count.textContent = `${shown.length} of ${TOOLS.length} tools`;
+  }
+  q.addEventListener("input", render);
+  render();
+})();
+
+/* ---------- use cases (tabs with roving focus) ---------- */
+(function useCases() {
+  const known = new Set(TOOLS.map((t) => t.id));
+  const tabs = $("#uc-tabs"), panels = $("#uc-panels");
+  const buttons = [];
+
+  USE_CASES.forEach((uc, i) => {
+    const missing = uc.tools.filter((id) => !known.has(id));
+    if (missing.length) console.warn("use case lists unknown tools", uc.id, missing);
+    const tab = el("button", {
+      class: "uc-tab", role: "tab", id: `tab-${uc.id}`, "aria-controls": `panel-${uc.id}`,
+      "aria-selected": String(i === 0), tabindex: i === 0 ? "0" : "-1", type: "button"
+    },
+      el("span", { class: "n", text: String(i + 1).padStart(2, "0") }),
+      el("span", {}, el("strong", { text: uc.title }), el("small", { text: uc.sub }))
+    );
+    buttons.push(tab);
+    tabs.append(tab);
+
+    const list = (items) => el("ul", {}, ...items.map((s) => el("li", { text: s })));
+    const toolsWrap = el("div", { class: "tools" }, ...uc.tools.filter((id) => known.has(id)).map((id) => el("span", { class: "tool", text: id })));
+    panels.append(el("div", { class: "uc-panel", role: "tabpanel", id: `panel-${uc.id}`, "aria-labelledby": `tab-${uc.id}`, tabindex: "0" },
+      el("h3", { text: uc.title }),
+      el("p", { text: uc.intro }),
+      el("div", { class: "uc-cols" },
+        el("div", {}, el("h4", { text: "What you can do" }), list(uc.can)),
+        el("div", {}, el("h4", { text: `Tools (${uc.tools.length})` }), toolsWrap)
+      ),
+      el("div", { class: "note" }, el("b", { text: "Know the limits. " }), document.createTextNode(uc.limit))
+    ));
+    if (i !== 0) $(`#panel-${uc.id}`).hidden = true;
+  });
+
+  function select(index, focus) {
+    buttons.forEach((b, i) => {
+      const on = i === index;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+      $(`#panel-${USE_CASES[i].id}`).hidden = !on;
+    });
+    if (focus) buttons[index].focus();
+  }
+  buttons.forEach((b, i) => b.addEventListener("click", () => select(i, false)));
+  tabs.addEventListener("keydown", (e) => {
+    const cur = buttons.findIndex((b) => b.getAttribute("aria-selected") === "true");
+    const keys = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+    if (e.key in keys) { e.preventDefault(); select((cur + keys[e.key] + buttons.length) % buttons.length, true); }
+    else if (e.key === "Home") { e.preventDefault(); select(0, true); }
+    else if (e.key === "End") { e.preventDefault(); select(buttons.length - 1, true); }
+  });
+})();
+
+/* ---------- screenshot gallery ---------- */
+(function gallery() {
+  const SHOTS = [
+    ["overview", "Overview", "Overview with case, evidence, artifact and job counts and a capability chart"],
+    ["evidence", "Evidence and custody", "Evidence registry with status chips and chain of custody actions"],
+    ["timeline", "Timeline", "Unified timeline with an events histogram and a sortable event table"],
+    ["tools", "Tool catalogue", "Tool catalogue with workstream, maturity and a run button for each tool"],
+    ["findings", "Findings", "Findings with severity, basis, confidence, citation count and approval state"],
+    ["validation", "Validation scorecard", "Validation scorecard with measured results and suites"]
+  ];
+  const tabs = $("#shot-tabs"), panes = $("#shot-panes");
+  SHOTS.forEach(([key, label, alt], i) => {
+    tabs.append(el("button", {
+      class: "chip", type: "button", "aria-pressed": String(i === 0), text: label,
+      onclick: () => {
+        [...tabs.children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+        [...panes.children].forEach((p, j) => { p.hidden = j !== i; });
+      }
+    }));
+    const pane = el("div", { class: "shot-pane frame", id: `shot-${key}` },
+      el("div", { class: "frame-bar", "aria-hidden": "true" }, el("i"), el("i"), el("i"), el("span", { text: `INDO-DFIR / ${label}` })),
+      el("img", { class: "shot-light", src: `assets/screenshots/${key}-light.webp`, width: "1440", height: "900", loading: "lazy", alt: `${alt} (light theme, synthetic data)` }),
+      el("img", { class: "shot-dark", src: `assets/screenshots/${key}-dark.webp`, width: "1440", height: "900", loading: "lazy", alt: `${alt} (dark theme, synthetic data)` })
+    );
+    if (i !== 0) pane.hidden = true;
+    panes.append(pane);
+  });
+})();
+
+/* ---------- copy buttons ---------- */
+document.querySelectorAll(".copy").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    const text = document.getElementById(btn.dataset.copy).innerText;
+    try {
+      await navigator.clipboard.writeText(text);
+      btn.textContent = "Copied";
+    } catch (e) {
+      btn.textContent = "Press Ctrl+C";
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById(btn.dataset.copy));
+      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    }
+    setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+  });
+});
+
+/* ---------- reveal on scroll ---------- */
+(function reveal() {
+  const items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    items.forEach((n) => n.classList.add("in"));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach((n) => io.observe(n));
+})();
+</script>
+</body>
+</html>
